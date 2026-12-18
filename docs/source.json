@@ -7,7 +7,63 @@
   "headerURL": "https://jatsrahul.github.io/open-source-app-store/icons/store.png",
   "website": "https://jatsrahul.github.io/open-source-app-store/",
   "tintColor": "3B82F6",
-  "featuredApps": [],
-  "apps": [],
-  "news": []
+  "featuredApps": [
+    "io.github.jatsrahul.oss.gym"
+  ],
+  "apps": [
+    {
+      "bundleIdentifier": "io.github.jatsrahul.oss.gym",
+      "name": "Gym",
+      "developerName": "Open Source App Store · based on openGym by Duarte Santos",
+      "subtitle": "Free workout tracker. Your data stays on your iPhone.",
+      "localizedDescription": "A free, ad-free gym and workout tracker. Plan routines, log sets with a rest timer, see progress charts and personal records, track body weight. Everything is stored only on your iPhone: no account, no server, no tracking. Export everything any time as JSON, or your workouts and body data as CSV, and import from Strong, Hevy, FitNotes and Apple Health weight exports.\n\nBased on openGym by Duarte Santos (AGPL-3.0). Source code: https://github.com/jatsrahul/open-source-ios-app-gym",
+      "iconURL": "https://jatsrahul.github.io/open-source-app-store/icons/gym.png",
+      "tintColor": "3B82F6",
+      "category": "lifestyle",
+      "screenshots": [],
+      "sourceURL": "https://github.com/jatsrahul/open-source-ios-app-gym",
+      "license": "AGPL-3.0-or-later",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": [
+          {
+            "name": "NSCameraUsageDescription",
+            "usageDescription": "Scan a gym check-in code or record a set."
+          },
+          {
+            "name": "NSPhotoLibraryUsageDescription",
+            "usageDescription": "Attach a progress photo."
+          }
+        ]
+      },
+      "versions": [
+        {
+          "version": "1.4.7",
+          "buildVersion": "1.4.7",
+          "date": "2026-12-18",
+          "localizedDescription": "First release of Gym (based on openGym 1.4.7). All workouts stay on your iPhone; export any time as JSON or CSV from Settings.",
+          "downloadURL": "https://github.com/jatsrahul/open-source-app-store/releases/download/gym-v1.4.7/gym-1.4.7.ipa",
+          "size": 219644325,
+          "minOSVersion": "15.5",
+          "sourceCommit": "https://github.com/jatsrahul/open-source-ios-app-gym/tree/1818ad9d2b8ea4973c3496665124725d79396540"
+        }
+      ],
+      "version": "1.4.7",
+      "versionDate": "2026-12-18",
+      "versionDescription": "First release of Gym (based on openGym 1.4.7). All workouts stay on your iPhone; export any time as JSON or CSV from Settings.",
+      "downloadURL": "https://github.com/jatsrahul/open-source-app-store/releases/download/gym-v1.4.7/gym-1.4.7.ipa",
+      "size": 219644325
+    }
+  ],
+  "news": [
+    {
+      "identifier": "new-gym-1.4.7",
+      "title": "New: Gym",
+      "caption": "Free workout tracker. Your data stays on your iPhone.",
+      "date": "2026-12-18",
+      "tintColor": "3B82F6",
+      "appID": "io.github.jatsrahul.oss.gym",
+      "notify": true
+    }
+  ]
 }
