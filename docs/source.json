@@ -95,7 +95,7 @@
       "name": "Gym",
       "developerName": "Open Source App Store · based on openGym by Duarte Santos",
       "subtitle": "Free workout tracker. Your data stays on your iPhone.",
-      "localizedDescription": "A free, ad-free gym and workout tracker. Plan routines, log sets with a rest timer, see progress charts and personal records, track body weight. Everything is stored only on your iPhone: no account, no server, no tracking. Export everything any time as JSON, or your workouts and body data as CSV, and import from Strong, Hevy, FitNotes and Apple Health weight exports.\n\nBased on openGym by Duarte Santos (AGPL-3.0). Source code: https://github.com/jatsrahul/open-source-ios-app-gym",
+      "localizedDescription": "A free, ad-free gym and workout tracker. Plan routines, log sets with a rest timer, see progress charts and personal records, track body weight. Everything is stored only on your iPhone: no account, no server, no tracking. Ask the built-in assistant on any screen to log a set, start or finish a workout, add a note, create a routine or show your progress as charts: it runs on your iPhone (Apple Intelligence, or the store's AI Engine app), asks you to confirm every change and can undo it, and your data never leaves the phone. Export everything any time as JSON, or your workouts and body data as CSV, and import from Strong, Hevy, FitNotes and Apple Health weight exports.\n\nBased on openGym by Duarte Santos (AGPL-3.0). Source code: https://github.com/jatsrahul/open-source-ios-app-gym",
       "iconURL": "https://jatsrahul.github.io/open-source-app-store/icons/gym.png",
       "tintColor": "3B82F6",
       "category": "lifestyle",
@@ -117,6 +117,16 @@
       },
       "versions": [
         {
+          "version": "1.4.8",
+          "buildVersion": "1.4.8",
+          "date": "2026-12-18",
+          "localizedDescription": "Gym 1.4.8: Ask, the on-device AI assistant on every screen, with charts",
+          "downloadURL": "https://github.com/jatsrahul/open-source-app-store/releases/download/gym-v1.4.8/gym-1.4.8.ipa",
+          "size": 224421474,
+          "minOSVersion": "16.4",
+          "sourceCommit": "https://github.com/jatsrahul/open-source-ios-app-gym/tree/b71747347527ac35b06669cb246c45337e936f8b"
+        },
+        {
           "version": "1.4.7",
           "buildVersion": "1.4.7",
           "date": "2026-12-18",
@@ -127,11 +137,11 @@
           "sourceCommit": "https://github.com/jatsrahul/open-source-ios-app-gym/tree/1818ad9d2b8ea4973c3496665124725d79396540"
         }
       ],
-      "version": "1.4.7",
+      "version": "1.4.8",
       "versionDate": "2026-12-18",
-      "versionDescription": "First release of Gym (based on openGym 1.4.7). All workouts stay on your iPhone; export any time as JSON or CSV from Settings.",
-      "downloadURL": "https://github.com/jatsrahul/open-source-app-store/releases/download/gym-v1.4.7/gym-1.4.7.ipa",
-      "size": 219644325
+      "versionDescription": "Gym 1.4.8: Ask, the on-device AI assistant on every screen, with charts",
+      "downloadURL": "https://github.com/jatsrahul/open-source-app-store/releases/download/gym-v1.4.8/gym-1.4.8.ipa",
+      "size": 224421474
     }
   ],
   "news": [
