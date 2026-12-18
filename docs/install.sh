@@ -200,12 +200,12 @@ install_with_iloader() {
   if [ ! -d /Applications/iloader.app ]; then
     info "Downloading iloader (the official SideStore installer)"
     local url tmp
-    url="$(latest_asset nab138/iloader 'darwin.*universal.*\.dmg$')"
+    url="$(latest_asset nab138/iloader 'darwin.*universal.*\.app\.tar\.gz$')"
     [ -n "$url" ] || { bad "Couldn't find iloader's download. Get it from https://iloader.app"; return 1; }
     tmp="$(mktemp -d)"
-    curl -fsSL "$url" -o "$tmp/iloader.dmg" || { bad "Download failed"; return 1; }
-    local mnt; mnt="$(hdiutil attach -nobrowse -quiet "$tmp/iloader.dmg" | awk -F'\t' '/\/Volumes\//{print $NF; exit}')"
-    cp -R "$mnt"/*.app /Applications/ && hdiutil detach -quiet "$mnt"
+    if ! { curl -fsSL "$url" -o "$tmp/iloader.tgz" && tar xzf "$tmp/iloader.tgz" -C "$tmp" && cp -R "$tmp/iloader.app" /Applications/; }; then
+      bad "iloader download failed. Get it from https://iloader.app"; rm -rf "$tmp"; return 1
+    fi
     xattr -dr com.apple.quarantine /Applications/iloader.app 2>/dev/null || true
     rm -rf "$tmp"
   fi
@@ -262,7 +262,7 @@ install_with_cli() {
     ok "Signed in to Apple"
   fi
   info "Signing with your Apple ID and installing on the iPhone"
-  plumesign sign --package "$tmp/LiveContainerSideStore.ipa" --apple-id --register-and-install --udid "$udid" </dev/tty \
+  plumesign sign --package "$tmp/LiveContainerSideStore.ipa" --apple-id --register-and-install </dev/tty \
     || { bad "plumesign couldn't install it. Plug the iPhone in and run this again."; return 1; }
   rm -rf "$tmp"
   if lc_installed "$udid"; then ok "LiveContainer + SideStore installed"; else bad "Not visible on the phone yet"; return 1; fi
@@ -280,8 +280,7 @@ setup_phone() {
     qr "$LOCALDEVVPN_URL"
     info "Not in your country's App Store? Press Enter anyway: installing works without it; only refreshing on the phone needs it."
     ask "Press Enter once LocalDevVPN is installed and switched on (or to skip it for now)…"
-    # Over Wi-Fi the terminal route does everything (iloader's window looks for a cable).
-    if [ "$MODE" = "cli" ] || on_wifi "$udid"; then install_with_cli "$udid" || return 1; else install_with_iloader "$udid" || return 1; fi
+    if [ "$MODE" = "cli" ]; then install_with_cli "$udid" || return 1; else install_with_iloader "$udid" || return 1; fi
     bold "On the iPhone, once:"
     info "Settings → General → VPN & Device Management → your Apple ID → Trust"
     info "Settings → Privacy & Security → Developer Mode → On (the iPhone restarts)"
