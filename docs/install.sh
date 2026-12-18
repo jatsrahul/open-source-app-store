@@ -5,8 +5,8 @@
 #   ... --status      only show what is set up on each connected iPhone
 #   ... --cli         install LiveContainer + SideStore from the terminal (plumesign) instead of iloader
 #
-# Works with a cable or over Wi-Fi. Over Wi-Fi the iPhone must have trusted this Mac once (with a
-# cable, Apple's rule) and have "Show this iPhone when on Wi-Fi" on in Finder; after that, keep it
+# Works with a cable or over Wi-Fi. The first time, the iPhone has to trust this Mac over a cable
+# (Apple's rule); the script then turns on its Wi-Fi connection, so after that you can keep it
 # unlocked on the same Wi-Fi as the Mac and no cable is needed.
 #
 # What it does, for every iPhone it finds (cable or Wi-Fi):
@@ -157,7 +157,20 @@ pair() {
     [ $n -gt 60 ] && { bad "The iPhone didn't trust this Mac"; return 1; }
   done
   ok "Paired with $(device_label "$udid")"
-  if ! wifi_sync_on "$udid"; then
+  enable_wifi_sync "$udid"
+}
+
+enable_wifi_sync() {  # same switch as Finder's "Show this iPhone when on Wi-Fi", so next time no cable is needed
+  local udid="$1" venv="$HOME/.oss-store/venv"
+  wifi_sync_on "$udid" && { ok "Wi-Fi connection already on"; return 0; }
+  info "Turning on Wi-Fi connection to this Mac (so next time no cable is needed)"
+  if [ ! -x "$venv/bin/pymobiledevice3" ]; then
+    { python3 -m venv "$venv" && "$venv/bin/pip" install -q pymobiledevice3; } >/dev/null 2>&1 || true
+  fi
+  "$venv/bin/pymobiledevice3" lockdown wifi-connections --udid "$udid" on >/dev/null 2>&1 || true
+  if wifi_sync_on "$udid"; then
+    ok "Wi-Fi connection on: next time, keep the iPhone unlocked on the same Wi-Fi as this Mac"
+  else
     info "To skip the cable next time: in Finder, select this iPhone, tick \"Show this iPhone when on Wi-Fi\", click Apply"
     open -a Finder 2>/dev/null || true
   fi
@@ -229,7 +242,15 @@ install_with_cli() {
   [ -n "$url" ] || { bad "Couldn't find the LiveContainer + SideStore download"; return 1; }
   info "Downloading LiveContainer + SideStore"
   curl -fsSL "$url" -o "$tmp/LiveContainerSideStore.ipa" || { bad "Download failed"; return 1; }
-  info "Signing with your Apple ID and installing (plumesign asks for your Apple ID and the code Apple sends)"
+  local accounts; accounts="$(plumesign account list 2>&1)"
+  if ! grep -q "@" <<<"$accounts"; then
+    bold "Sign in with your Apple ID (a free one is fine)"
+    info "Type your Apple ID email, then your password, then the code Apple sends to your devices."
+    info "They go only to Apple; this script never sees or stores them."
+    local email; printf '  Apple ID email: '; read -r email </dev/tty
+    plumesign account login -u "$email" </dev/tty || { bad "Apple sign-in didn't work. Run this again to retry."; return 1; }
+  fi
+  info "Signing with your Apple ID and installing on the iPhone"
   plumesign sign --package "$tmp/LiveContainerSideStore.ipa" --apple-id --register-and-install --udid "$udid" </dev/tty \
     || { bad "plumesign couldn't install it. Plug the iPhone in and run this again."; return 1; }
   rm -rf "$tmp"
@@ -246,7 +267,8 @@ setup_phone() {
     bold "Step: LocalDevVPN (free, from the App Store)"
     info "SideStore uses it to install and refresh apps on the phone. Scan with the iPhone camera:"
     qr "$LOCALDEVVPN_URL"
-    ask "Press Enter once LocalDevVPN is installed and switched on…"
+    info "Not in your country's App Store? Press Enter anyway: installing works without it; only refreshing on the phone needs it."
+    ask "Press Enter once LocalDevVPN is installed and switched on (or to skip it for now)…"
     # Over Wi-Fi the terminal route does everything (iloader's window looks for a cable).
     if [ "$MODE" = "cli" ] || on_wifi "$udid"; then install_with_cli "$udid" || return 1; else install_with_iloader "$udid" || return 1; fi
     bold "On the iPhone, once:"
@@ -262,7 +284,13 @@ setup_phone() {
 
 need_tools
 wait_for_devices
+failed=0
 for udid in $DEVICES; do
-  if [ "$MODE" = "status" ]; then status "$udid"; else setup_phone "$udid"; fi
+  if [ "$MODE" = "status" ]; then status "$udid"; else setup_phone "$udid" || failed=1; fi
 done
-[ "$MODE" = "status" ] || { bold "All set."; info "Run this again any time; it only fixes what's missing (add --status to just check)."; }
+[ "$MODE" = "status" ] && exit 0
+if [ "$failed" = 0 ]; then
+  bold "All set."; info "Run this again any time; it only fixes what's missing (add --status to just check)."
+else
+  bold "Not finished: see the ✗ above, fix it and run this again (it picks up where it stopped)."; exit 1
+fi
