@@ -8,9 +8,44 @@
   "website": "https://jatsrahul.github.io/open-source-app-store/",
   "tintColor": "3B82F6",
   "featuredApps": [
-    "io.github.jatsrahul.oss.gym"
+    "io.github.jatsrahul.oss.gym",
+    "io.github.jatsrahul.oss.aiengine"
   ],
   "apps": [
+    {
+      "bundleIdentifier": "io.github.jatsrahul.oss.aiengine",
+      "name": "AI Engine",
+      "developerName": "Open Source App Store",
+      "subtitle": "One on-device AI for all your store apps.",
+      "localizedDescription": "AI Engine turns on AI for every Open Source App Store app (Gym, Fuel and the rest) with ONE model per iPhone. If Apple Intelligence is on, it is used: nothing to download. Otherwise install the Standard model (about 250 MB), which runs fully offline. Nothing leaves your iPhone: no account, no server, no API key. New models are downloaded, checked, tested and only then switched on; if anything fails you keep the old one. Optional: update automatically on Wi-Fi.\n\nSource code (MIT; the model is under the Gemma Terms of Use): https://github.com/jatsrahul/open-source-ios-app-ai-engine",
+      "iconURL": "https://jatsrahul.github.io/open-source-app-store/icons/ai-engine.png",
+      "tintColor": "7C6CFF",
+      "category": "utilities",
+      "screenshots": [],
+      "sourceURL": "https://github.com/jatsrahul/open-source-ios-app-ai-engine",
+      "license": "MIT",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": []
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "buildVersion": "0.1.0",
+          "date": "2026-12-18",
+          "localizedDescription": "AI Engine 0.1.0: one shared on-device AI for every app in the store",
+          "downloadURL": "https://github.com/jatsrahul/open-source-app-store/releases/download/ai-engine-v0.1.0/ai-engine-0.1.0.ipa",
+          "size": 5986337,
+          "minOSVersion": "16.4",
+          "sourceCommit": "https://github.com/jatsrahul/open-source-ios-app-ai-engine/tree/9e3aecf6963851d79cfa566e381596b1dbc8c2ba"
+        }
+      ],
+      "version": "0.1.0",
+      "versionDate": "2026-12-18",
+      "versionDescription": "AI Engine 0.1.0: one shared on-device AI for every app in the store",
+      "downloadURL": "https://github.com/jatsrahul/open-source-app-store/releases/download/ai-engine-v0.1.0/ai-engine-0.1.0.ipa",
+      "size": 5986337
+    },
     {
       "bundleIdentifier": "io.github.jatsrahul.oss.gym",
       "name": "Gym",
@@ -56,6 +91,15 @@
     }
   ],
   "news": [
+    {
+      "identifier": "new-ai-engine-0.1.0",
+      "title": "New: AI Engine",
+      "caption": "One on-device AI for all your store apps.",
+      "date": "2026-12-18",
+      "tintColor": "7C6CFF",
+      "appID": "io.github.jatsrahul.oss.aiengine",
+      "notify": true
+    },
     {
       "identifier": "new-gym-1.4.7",
       "title": "New: Gym",
