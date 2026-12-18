@@ -1,11 +1,5 @@
-# Builds one app from its PUBLIC repository and publishes it in this store. No stored token:
-# the app's code is public, so it is checked out without one, and this repository's own
-# short-lived GitHub token (it exists only while the run lasts) creates the release and
-# updates the feed.
-#
-# Manual only (workflow_dispatch): never on a push. It is started after the app's checks have
-# passed on the Cloudflare code runner, so a run here is the one build that is actually needed.
-# Free: public repositories don't use Actions minutes.
+# Builds one app from its public repository, creates its release and updates the feed.
+# Manual only (workflow_dispatch).
 name: Build and publish app
 
 on:
@@ -29,7 +23,6 @@ concurrency:
 
 permissions:
   contents: write
-  pages: write
 
 jobs:
   build:
@@ -86,5 +79,4 @@ jobs:
           git config user.email "open-source-app-store@users.noreply.github.com"
           git add docs/source.json docs/icons
           git commit -m "Publish $NAME $VERSION" && git push
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || true
           echo "Published $NAME $VERSION"
