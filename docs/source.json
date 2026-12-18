@@ -117,6 +117,16 @@
       },
       "versions": [
         {
+          "version": "1.4.9",
+          "buildVersion": "1.4.9",
+          "date": "2026-12-18",
+          "localizedDescription": "Gym 1.4.9: no Google ML Kit; check-in codes are scanned with the in-app camera and read on your iPhone",
+          "downloadURL": "https://github.com/jatsrahul/open-source-app-store/releases/download/gym-v1.4.9/gym-1.4.9.ipa",
+          "size": 218104104,
+          "minOSVersion": "16.4",
+          "sourceCommit": "https://github.com/jatsrahul/open-source-ios-app-gym/tree/30cc4855460f70e1312a118ec1fa8e86ad2477fb"
+        },
+        {
           "version": "1.4.8",
           "buildVersion": "1.4.8",
           "date": "2026-12-18",
@@ -137,11 +147,11 @@
           "sourceCommit": "https://github.com/jatsrahul/open-source-ios-app-gym/tree/1818ad9d2b8ea4973c3496665124725d79396540"
         }
       ],
-      "version": "1.4.8",
+      "version": "1.4.9",
       "versionDate": "2026-12-18",
-      "versionDescription": "Gym 1.4.8: Ask, the on-device AI assistant on every screen, with charts",
-      "downloadURL": "https://github.com/jatsrahul/open-source-app-store/releases/download/gym-v1.4.8/gym-1.4.8.ipa",
-      "size": 224421474
+      "versionDescription": "Gym 1.4.9: no Google ML Kit; check-in codes are scanned with the in-app camera and read on your iPhone",
+      "downloadURL": "https://github.com/jatsrahul/open-source-app-store/releases/download/gym-v1.4.9/gym-1.4.9.ipa",
+      "size": 218104104
     }
   ],
   "news": [
