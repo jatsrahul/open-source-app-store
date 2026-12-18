@@ -148,7 +148,7 @@ install_with_cli() {
   plumesign sign --package "$tmp/LiveContainerSideStore.ipa" --apple-id --register-and-install --udid "$udid" </dev/tty \
     || { bad "plumesign couldn't install it. Run this again without --cli to use iloader."; return 1; }
   rm -rf "$tmp"
-  lc_installed "$udid" && ok "LiveContainer + SideStore installed" || { bad "Not visible on the phone yet"; return 1; }
+  if lc_installed "$udid"; then ok "LiveContainer + SideStore installed"; else bad "Not visible on the phone yet"; return 1; fi
   info "Now open iloader once and use \"Manage pairing file\" so SideStore can refresh apps by itself"
 }
 
