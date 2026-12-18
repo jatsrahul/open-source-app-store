@@ -18,7 +18,7 @@
 #   4. shows a QR code that adds this store to SideStore, so every app and update shows up there
 #
 # Your Apple ID password goes only to Apple, through iloader / plumesign running on this Mac.
-# This script never sees, stores or sends it. Nothing here needs a paid Apple account.
+# It is never shown, saved or sent anywhere else. Nothing here needs a paid Apple account.
 set -uo pipefail
 
 STORE_PAGE="https://jatsrahul.github.io/open-source-app-store/"
@@ -246,9 +246,20 @@ install_with_cli() {
   if ! grep -q "@" <<<"$accounts"; then
     bold "Sign in with your Apple ID (a free one is fine)"
     info "Type your Apple ID email, then your password, then the code Apple sends to your devices."
-    info "They go only to Apple; this script never sees or stores them."
-    local email; printf '  Apple ID email: '; read -r email </dev/tty
-    plumesign account login -u "$email" </dev/tty || { bad "Apple sign-in didn't work. Run this again to retry."; return 1; }
+    info "They are passed straight to Apple's sign-in: never shown, saved or sent anywhere else."
+    local email pw; printf '  Apple ID email: '; read -r email </dev/tty
+    printf '  Apple ID password (hidden while you type): '; read -rs pw </dev/tty; echo
+    # The password goes to plumesign on its input (never on the command line or the screen);
+    # the code Apple sends is then typed straight into plumesign.
+    {
+      printf '%s\n' "$pw"
+      local line  # then the code Apple sends ("sms" asks for a text message, then the code)
+      while IFS= read -r line </dev/tty; do printf '%s\n' "$line"; [ "$line" = sms ] || break; done
+    } | plumesign account login -u "$email" 2>&1 | grep --line-buffered -v -E 'DEBUG|Enter password' || true
+    pw=""
+    accounts="$(plumesign account list 2>&1)"
+    grep -q "@" <<<"$accounts" || { bad "Apple sign-in didn't work (Apple's server can be busy: wait a minute and run this again)."; return 1; }
+    ok "Signed in to Apple"
   fi
   info "Signing with your Apple ID and installing on the iPhone"
   plumesign sign --package "$tmp/LiveContainerSideStore.ipa" --apple-id --register-and-install --udid "$udid" </dev/tty \
