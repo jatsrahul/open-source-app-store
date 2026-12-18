@@ -1,0 +1,90 @@
+# Builds one app from its PUBLIC repository and publishes it in this store. No stored token:
+# the app's code is public, so it is checked out without one, and this repository's own
+# short-lived GitHub token (it exists only while the run lasts) creates the release and
+# updates the feed.
+#
+# Manual only (workflow_dispatch): never on a push. It is started after the app's checks have
+# passed on the Cloudflare code runner, so a run here is the one build that is actually needed.
+# Free: public repositories don't use Actions minutes.
+name: Build and publish app
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_repo:
+        description: "App repository, public (e.g. jatsrahul/open-source-ios-app-gym)"
+        required: true
+      ref:
+        description: "Branch, tag or commit to build"
+        required: true
+        default: main
+      notes:
+        description: "What's new (shown in SideStore)"
+        required: false
+        default: ""
+
+concurrency:
+  group: build-${{ inputs.source_repo }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: hub
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.source_repo }}
+          ref: ${{ inputs.ref }}
+          path: app
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: app/frontend/package-lock.json
+
+      - name: Build the unsigned .ipa
+        run: bash app/oss/build-ipa.sh
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REPO: ${{ inputs.source_repo }}
+          NOTES: ${{ inputs.notes }}
+        working-directory: hub
+        run: |
+          set -euo pipefail
+          SHA="$(git -C ../app rev-parse HEAD)"
+          NAME="$(python3 -c "import json;print(json.load(open('../app/oss/app.json'))['name'])")"
+          LICENSE="$(python3 -c "import json;print(json.load(open('../app/oss/app.json')).get('license',''))")"
+          ICON_SRC="../app/$(python3 -c "import json;print(json.load(open('../app/oss/app.json'))['icon'])")"
+          TAG="$SLUG-v$VERSION"
+          mkdir -p docs/icons && cp "$ICON_SRC" "docs/icons/$SLUG.png"
+          BODY="${NOTES:-$NAME $VERSION}
+
+          Source code for this build ($LICENSE): https://github.com/$SOURCE_REPO/tree/$SHA"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$IPA" --clobber
+          else
+            gh release create "$TAG" "$IPA" --title "$NAME $VERSION" --notes "$BODY"
+          fi
+          IPA_URL="$(gh release view "$TAG" --json assets --jq '.assets[] | select(.name|endswith(".ipa")) | .url')"
+          IPA_SIZE="$(stat -f%z "$IPA")"
+          python3 scripts/register_app.py --feed docs/source.json --app-json ../app/oss/app.json \
+            --version "$VERSION" --ipa-url "$IPA_URL" --ipa-size "$IPA_SIZE" \
+            --icon-url "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/icons/$SLUG.png" \
+            --source-repo "$SOURCE_REPO" --ref "$SHA" --notes "${NOTES:-$NAME $VERSION}"
+          git config user.name "open-source-app-store[bot]"
+          git config user.email "open-source-app-store@users.noreply.github.com"
+          git add docs/source.json docs/icons
+          git commit -m "Publish $NAME $VERSION" && git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || true
+          echo "Published $NAME $VERSION"

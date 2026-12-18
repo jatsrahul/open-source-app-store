@@ -1,0 +1,13 @@
+{
+  "name": "Open Source App Store",
+  "identifier": "io.github.jatsrahul.open-source-app-store",
+  "subtitle": "Free, open-source iPhone apps. No App Store needed.",
+  "description": "Free, open-source iPhone apps, installed with SideStore or LiveContainer and signed with your own free Apple ID. Every app links to its source code and licence.",
+  "iconURL": "https://jatsrahul.github.io/open-source-app-store/icons/store.png",
+  "headerURL": "https://jatsrahul.github.io/open-source-app-store/icons/store.png",
+  "website": "https://jatsrahul.github.io/open-source-app-store/",
+  "tintColor": "3B82F6",
+  "featuredApps": [],
+  "apps": [],
+  "news": []
+}

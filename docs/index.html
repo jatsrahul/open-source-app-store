@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Open Source App Store</title>
+<meta name="description" content="Free, open-source iPhone apps. No App Store, no paid Apple account: install with SideStore or LiveContainer and get updates automatically.">
+<link rel="icon" href="icons/store.png">
+<link rel="apple-touch-icon" href="icons/store.png">
+<style>
+  :root { --bg:#0b0d12; --card:#151922; --line:#262c38; --text:#eef1f6; --dim:#9aa3b2; --acc:#3b82f6; --ok:#22c55e; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f6f7fb; --card:#fff; --line:#e3e6ee; --text:#111827; --dim:#5b6474; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:32px 18px 60px; }
+  header { display:flex; gap:14px; align-items:center; }
+  header img { width:56px; height:56px; border-radius:14px; }
+  h1 { font-size:26px; margin:0; }
+  h2 { font-size:19px; margin:34px 0 10px; }
+  p.lead { color:var(--dim); margin:6px 0 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin:12px 0; }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  a.btn { display:inline-block; text-decoration:none; padding:9px 16px; border-radius:999px; font-weight:600; font-size:15px; background:var(--line); color:var(--text); }
+  a.btn.primary { background:var(--acc); color:#fff; }
+  .app { display:flex; gap:14px; }
+  .app img { width:64px; height:64px; border-radius:15px; flex:none; background:var(--line); }
+  .app h3 { margin:0; font-size:18px; }
+  .meta { color:var(--dim); font-size:14px; }
+  ol { padding-left:22px; } li { margin:6px 0; }
+  code, pre { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:14px; }
+  pre { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; overflow-x:auto; white-space:pre-wrap; word-break:break-all; }
+  #add:target { outline:2px solid var(--acc); }
+  footer { color:var(--dim); font-size:13px; margin-top:40px; }
+  a { color:var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/store.png" alt="">
+    <div>
+      <h1>Open Source App Store</h1>
+      <p class="lead">Free, open-source iPhone apps. No App Store, no paid Apple account, updates come by themselves.</p>
+    </div>
+  </header>
+
+  <div class="card" id="add">
+    <strong>Add this store to SideStore</strong>
+    <div class="meta">Once added, every app here and every update shows up in SideStore.</div>
+    <div class="btns">
+      <a class="btn primary" id="add-sidestore" href="#">Add to SideStore</a>
+      <a class="btn" id="add-altstore" href="#">Add to AltStore</a>
+      <a class="btn" href="source.json">Source link</a>
+    </div>
+  </div>
+
+  <h2>Apps</h2>
+  <div id="apps"><div class="card meta">Loading…</div></div>
+
+  <h2>First-time setup (about 10 minutes, once)</h2>
+  <div class="card">
+    <strong>Easiest: one command on a Mac</strong>
+    <div class="meta">Plug in your iPhone, open Terminal and paste:</div>
+    <pre id="cmd">bash &lt;(curl -fsSL https://jatsrahul.github.io/open-source-app-store/install.sh)</pre>
+    <div class="meta">It installs what's missing, sets up LiveContainer + SideStore on the iPhone with your own free Apple ID, and adds this store. Run it again any time: it only fixes what's missing. Add <code>--status</code> to just check.</div>
+  </div>
+  <div class="card">
+    <strong>By hand</strong>
+    <ol>
+      <li>On the iPhone, install <a href="https://apps.apple.com/app/localdevvpn/id6755608044">LocalDevVPN</a> from the App Store and turn it on.</li>
+      <li>On a Mac or PC, install <a href="https://iloader.app">iloader</a>, plug in the iPhone, sign in with your Apple ID and choose <b>LiveContainer + SideStore</b>.</li>
+      <li>On the iPhone: Settings → General → VPN &amp; Device Management → your Apple ID → <b>Trust</b>. Then Settings → Privacy &amp; Security → <b>Developer Mode</b> → On.</li>
+      <li>Open this page on the iPhone and tap <b>Add to SideStore</b>.</li>
+    </ol>
+    <div class="meta">Apps from a free Apple ID are re-signed every 7 days; SideStore does it on the phone by itself while LocalDevVPN is on. Apps kept inside LiveContainer don't count toward Apple's 3-app limit.</div>
+  </div>
+
+  <footer>
+    Every app here is open source; each one links to its code and licence.
+    Hub: <a href="https://github.com/jatsrahul/open-source-app-store">github.com/jatsrahul/open-source-app-store</a>
+  </footer>
+</main>
+<script>
+(function () {
+  var SOURCE = new URL('source.json', location.href).href;
+  document.getElementById('add-sidestore').href = 'sidestore://source?url=' + encodeURIComponent(SOURCE);
+  document.getElementById('add-altstore').href = 'altstore://source?url=' + encodeURIComponent(SOURCE);
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function link(text, href, primary) { var a = el('a', 'btn' + (primary ? ' primary' : ''), text); a.href = href; return a; }
+  fetch(SOURCE + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (feed) {
+    var box = document.getElementById('apps'); box.textContent = '';
+    var apps = feed.apps || [];
+    if (!apps.length) { box.appendChild(el('div', 'card meta', 'The first app is on its way.')); return; }
+    apps.forEach(function (a) {
+      var v = (a.versions && a.versions[0]) || { version: a.version, downloadURL: a.downloadURL, date: a.versionDate };
+      var card = el('div', 'card'), row = el('div', 'app'), img = el('img'), body = el('div');
+      img.src = a.iconURL; img.alt = '';
+      body.appendChild(el('h3', '', a.name));
+      body.appendChild(el('div', 'meta', 'Version ' + v.version + (v.date ? ' · ' + v.date : '') + (a.license ? ' · ' + a.license : '')));
+      body.appendChild(el('p', '', a.subtitle || ''));
+      var btns = el('div', 'btns');
+      btns.appendChild(link('Open in SideStore', 'sidestore://', true));
+      if (v.downloadURL) btns.appendChild(link('Install in LiveContainer', 'livecontainer://install?url=' + encodeURIComponent(v.downloadURL)));
+      if (v.downloadURL) btns.appendChild(link('Download .ipa', v.downloadURL));
+      if (a.sourceURL) btns.appendChild(link('Source code', a.sourceURL));
+      body.appendChild(btns);
+      row.appendChild(img); row.appendChild(body); card.appendChild(row); box.appendChild(card);
+    });
+  }).catch(function () {
+    document.getElementById('apps').textContent = 'Could not load the app list. Try again in a moment.';
+  });
+})();
+</script>
+</body>
+</html>
