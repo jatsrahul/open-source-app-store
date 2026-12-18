@@ -9,7 +9,7 @@ so Apple's 3-app limit for free accounts doesn't apply, and updates arrive over 
 
 ## Set up an iPhone (once)
 
-On a Mac, plug in the iPhone, open Terminal and run:
+On a Mac, plug in the iPhone (or keep it unlocked on the same Wi-Fi if it has trusted this Mac before), open Terminal and run:
 
 ```bash
 bash <(curl -fsSL https://jatsrahul.github.io/open-source-app-store/install.sh)

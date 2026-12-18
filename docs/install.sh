@@ -5,9 +5,13 @@
 #   ... --status      only show what is set up on each connected iPhone
 #   ... --cli         install LiveContainer + SideStore from the terminal (plumesign) instead of iloader
 #
-# What it does, for every iPhone plugged into this Mac:
-#   1. installs the Mac tools it needs (Homebrew, libimobiledevice, qrencode) if they are missing
-#   2. pairs with the iPhone (you tap "Trust" and enter your passcode once)
+# Works with a cable or over Wi-Fi. Over Wi-Fi the iPhone must have trusted this Mac once (with a
+# cable, Apple's rule) and have "Show this iPhone when on Wi-Fi" on in Finder; after that, keep it
+# unlocked on the same Wi-Fi as the Mac and no cable is needed.
+#
+# What it does, for every iPhone it finds (cable or Wi-Fi):
+#   1. installs the Mac tools it needs (Homebrew, libimobiledevice, qrencode, plumesign) if missing
+#   2. pairs with the iPhone (you tap "Trust" and enter your passcode once, with a cable)
 #   3. checks whether LiveContainer + SideStore is on the phone; if not, installs it, signed with
 #      YOUR free Apple ID (iloader, the official SideStore installer, which also places the
 #      pairing file SideStore needs to refresh apps on the phone by itself)
@@ -20,7 +24,11 @@ set -uo pipefail
 STORE_PAGE="https://jatsrahul.github.io/open-source-app-store/"
 STORE_SOURCE="https://jatsrahul.github.io/open-source-app-store/source.json"
 LOCALDEVVPN_URL="https://apps.apple.com/app/localdevvpn/id6755608044"
+PLUMESIGN_URL="https://github.com/claration/impactor/releases/latest/download/plumesign-macos-universal"
+TOOLS_DIR="$HOME/.oss-store/bin"
+LC_PAIRING_PATH="/Documents/SideStore/Documents/ALTPairingFile.mobiledevicepairing"
 MODE="install"
+WIFI_UDIDS=" "   # iPhones reached over Wi-Fi (no cable), space-separated
 for a in "$@"; do
   case "$a" in
     --status) MODE="status" ;;
@@ -33,6 +41,7 @@ bold() { printf '\033[1m%s\033[0m\n' "$*"; }
 ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; }
 bad()  { printf '  \033[31m✗\033[0m %s\n' "$*"; }
 info() { printf '  • %s\n' "$*"; }
+sub()  { printf '      - %s\n' "$*"; }
 ask()  { printf '\n  → %s ' "$*"; read -r _ </dev/tty || true; }
 qr()   { if command -v qrencode >/dev/null 2>&1; then qrencode -t ANSIUTF8 -m 2 "$1"; fi; printf '  %s\n' "$1"; }
 
@@ -61,25 +70,84 @@ need_tools() {
   ok "Mac tools ready"
 }
 
+need_plumesign() {  # the command-line signer from Impactor (not in Homebrew)
+  export PATH="$TOOLS_DIR:$PATH"
+  command -v plumesign >/dev/null 2>&1 && return 0
+  info "Downloading plumesign (the command-line SideStore installer)"
+  mkdir -p "$TOOLS_DIR"
+  curl -fsSL "$PLUMESIGN_URL" -o "$TOOLS_DIR/plumesign" || { bad "plumesign download failed"; return 1; }
+  chmod +x "$TOOLS_DIR/plumesign"
+  xattr -d com.apple.quarantine "$TOOLS_DIR/plumesign" 2>/dev/null || true
+  plumesign --version >/dev/null 2>&1 || { bad "plumesign doesn't run on this Mac"; return 1; }
+}
+
 # ---- helpers on one iPhone -------------------------------------------------------------------
+on_wifi() { case "$WIFI_UDIDS" in *" $1 "*) return 0 ;; esac; return 1; }
+dev() {  # dev <udid> <tool> [args...]: runs a libimobiledevice tool on that iPhone, over Wi-Fi if needed
+  local udid="$1" tool="$2"; shift 2
+  if on_wifi "$udid"; then "$tool" -u "$udid" -n "$@"; else "$tool" -u "$udid" "$@"; fi
+}
 list_apps() {  # bundle IDs and names of the apps the user installed
-  ideviceinstaller -u "$1" list --user 2>/dev/null || ideviceinstaller -u "$1" -l 2>/dev/null
+  dev "$1" ideviceinstaller list --user 2>/dev/null
 }
 has_app() { local apps; apps="$(list_apps "$1")"; grep -qi "$2" <<<"$apps"; }
 lc_installed() { has_app "$1" "livecontainer"; }
 ss_installed() { has_app "$1" "sidestore"; }
 
+usb_udids()  { idevice_id -l 2>/dev/null | awk '{print $1}' | sort -u; }
+wifi_udids() { idevice_id -n 2>/dev/null | awk '{print $1}' | sort -u; }
+
+find_devices() {  # fills DEVICES (cable first) and WIFI_UDIDS (only those with no cable)
+  local usb wifi u
+  usb="$(usb_udids)"; wifi="$(wifi_udids)"
+  DEVICES="$usb"; WIFI_UDIDS=" "
+  for u in $wifi; do
+    grep -qx "$u" <<<"$usb" && continue
+    DEVICES="$(printf '%s\n%s' "$DEVICES" "$u")"; WIFI_UDIDS="$WIFI_UDIDS$u "
+  done
+  DEVICES="$(sed '/^$/d' <<<"$DEVICES")"
+}
+
+wifi_tips() {
+  info "No iPhone found yet. Either plug it in with a cable, or for Wi-Fi:"
+  sub "it has trusted this Mac before and \"Show this iPhone when on Wi-Fi\" is on in Finder"
+  sub "it is unlocked, screen on, on the same Wi-Fi as this Mac (not mobile data)"
+  local vpns; vpns="$(scutil --nc list 2>/dev/null)"
+  if grep -q "(Connected)" <<<"$vpns"; then
+    sub "a VPN is on here; if the iPhone still doesn't show up, switch the VPN off for a minute"
+  fi
+}
+
 wait_for_devices() {
   local n=0
-  while [ -z "$(idevice_id -l 2>/dev/null)" ]; do
-    [ $n -eq 0 ] && info "Plug your iPhone into this Mac with a cable and unlock it…"
+  find_devices
+  while [ -z "$DEVICES" ]; do
+    [ $n -eq 0 ] && info "Looking for your iPhone (cable or Wi-Fi)…"
+    [ $n -eq 5 ] && wifi_tips
     n=$((n + 1)); sleep 2
     [ $n -gt 150 ] && { bad "No iPhone found after 5 minutes"; exit 1; }
+    find_devices
   done
+}
+
+device_label() {
+  local name ver
+  name="$(dev "$1" ideviceinfo -k DeviceName 2>/dev/null)"; ver="$(dev "$1" ideviceinfo -k ProductVersion 2>/dev/null)"
+  printf '%s (iOS %s, %s)' "${name:-iPhone}" "${ver:-?}" "$(on_wifi "$1" && echo Wi-Fi || echo cable)"
+}
+
+wifi_sync_on() {
+  [ "$(dev "$1" ideviceinfo -q com.apple.mobile.wireless_lockdown -k EnableWifiConnections 2>/dev/null)" = "true" ]
 }
 
 pair() {
   local udid="$1" n=0
+  if on_wifi "$udid"; then
+    # Over Wi-Fi the iPhone only shows up once it trusts this Mac; a new trust needs a cable.
+    if dev "$udid" idevicepair validate >/dev/null 2>&1; then ok "Paired with $(device_label "$udid")"; return 0; fi
+    bad "This iPhone no longer trusts this Mac. Plug it in once with a cable and run this again."
+    return 1
+  fi
   until idevicepair -u "$udid" validate >/dev/null 2>&1; do
     if [ $n -eq 0 ]; then
       info "On the iPhone: tap \"Trust\" and enter your passcode"
@@ -88,13 +156,18 @@ pair() {
     n=$((n + 1)); sleep 3
     [ $n -gt 60 ] && { bad "The iPhone didn't trust this Mac"; return 1; }
   done
-  ok "Paired with $(ideviceinfo -u "$udid" -k DeviceName 2>/dev/null) (iOS $(ideviceinfo -u "$udid" -k ProductVersion 2>/dev/null))"
+  ok "Paired with $(device_label "$udid")"
+  if ! wifi_sync_on "$udid"; then
+    info "To skip the cable next time: in Finder, select this iPhone, tick \"Show this iPhone when on Wi-Fi\", click Apply"
+    open -a Finder 2>/dev/null || true
+  fi
 }
 
 status() {
   local udid="$1"
-  bold "$(ideviceinfo -u "$udid" -k DeviceName 2>/dev/null || echo iPhone)"
-  if idevicepair -u "$udid" validate >/dev/null 2>&1; then ok "Trusts this Mac"; else bad "Doesn't trust this Mac yet"; fi
+  bold "$(device_label "$udid")"
+  if dev "$udid" idevicepair validate >/dev/null 2>&1; then ok "Trusts this Mac"; else bad "Doesn't trust this Mac yet"; fi
+  if wifi_sync_on "$udid"; then ok "Reachable over Wi-Fi (no cable needed)"; else bad "Wi-Fi sync off: Finder → this iPhone → \"Show this iPhone when on Wi-Fi\""; fi
   if lc_installed "$udid"; then ok "LiveContainer installed"; else bad "LiveContainer not installed"; fi
   if ss_installed "$udid" || lc_installed "$udid"; then ok "SideStore available"; else bad "SideStore not installed"; fi
   info "Store feed: $STORE_SOURCE"
@@ -136,9 +209,21 @@ install_with_iloader() {
   ok "LiveContainer + SideStore installed"
 }
 
+lc_bundle_id() { list_apps "$1" | grep -i livecontainer | head -1 | awk -F', *' '{gsub(/"/,"",$1); print $1}'; }
+
+place_pairing_file() {  # lets SideStore (inside LiveContainer) refresh apps on the phone by itself
+  local udid="$1" bid; bid="$(lc_bundle_id "$udid")"
+  [ -n "$bid" ] || { bad "Couldn't find LiveContainer on the phone to give it the pairing file"; return 1; }
+  if plumesign device -u "$udid" --pairing --pairing-path "$LC_PAIRING_PATH" --pairing-app-identifier "$bid" </dev/tty; then
+    ok "Pairing file placed in SideStore"
+  else
+    bad "Couldn't place the pairing file. Open iloader once and use \"Manage pairing file\"."
+  fi
+}
+
 install_with_cli() {
   local udid="$1"
-  command -v plumesign >/dev/null 2>&1 || brew install plumesign >/dev/null || { bad "plumesign didn't install"; return 1; }
+  need_plumesign || return 1
   local url tmp; tmp="$(mktemp -d)"
   url="$(latest_asset LiveContainer/LiveContainer 'sidestore.*\.ipa$')"
   [ -n "$url" ] || { bad "Couldn't find the LiveContainer + SideStore download"; return 1; }
@@ -146,10 +231,10 @@ install_with_cli() {
   curl -fsSL "$url" -o "$tmp/LiveContainerSideStore.ipa" || { bad "Download failed"; return 1; }
   info "Signing with your Apple ID and installing (plumesign asks for your Apple ID and the code Apple sends)"
   plumesign sign --package "$tmp/LiveContainerSideStore.ipa" --apple-id --register-and-install --udid "$udid" </dev/tty \
-    || { bad "plumesign couldn't install it. Run this again without --cli to use iloader."; return 1; }
+    || { bad "plumesign couldn't install it. Plug the iPhone in and run this again."; return 1; }
   rm -rf "$tmp"
   if lc_installed "$udid"; then ok "LiveContainer + SideStore installed"; else bad "Not visible on the phone yet"; return 1; fi
-  info "Now open iloader once and use \"Manage pairing file\" so SideStore can refresh apps by itself"
+  place_pairing_file "$udid"
 }
 
 setup_phone() {
@@ -162,7 +247,8 @@ setup_phone() {
     info "SideStore uses it to install and refresh apps on the phone. Scan with the iPhone camera:"
     qr "$LOCALDEVVPN_URL"
     ask "Press Enter once LocalDevVPN is installed and switched on…"
-    if [ "$MODE" = "cli" ]; then install_with_cli "$udid" || return 1; else install_with_iloader "$udid" || return 1; fi
+    # Over Wi-Fi the terminal route does everything (iloader's window looks for a cable).
+    if [ "$MODE" = "cli" ] || on_wifi "$udid"; then install_with_cli "$udid" || return 1; else install_with_iloader "$udid" || return 1; fi
     bold "On the iPhone, once:"
     info "Settings → General → VPN & Device Management → your Apple ID → Trust"
     info "Settings → Privacy & Security → Developer Mode → On (the iPhone restarts)"
@@ -176,7 +262,7 @@ setup_phone() {
 
 need_tools
 wait_for_devices
-for udid in $(idevice_id -l | sort -u); do
+for udid in $DEVICES; do
   if [ "$MODE" = "status" ]; then status "$udid"; else setup_phone "$udid"; fi
 done
 [ "$MODE" = "status" ] || { bold "All set."; info "Run this again any time; it only fixes what's missing (add --status to just check)."; }
