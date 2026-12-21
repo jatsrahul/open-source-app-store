@@ -17,8 +17,8 @@ bash <(curl -fsSL https://jatsrahul.github.io/open-source-app-store/install.sh)
 
 It installs the Mac tools it needs, pairs with the iPhone, installs **LiveContainer + SideStore**
 if it's missing (through [iloader](https://iloader.app), signed with your Apple ID), and shows a QR
-code that adds this store to SideStore. On the phone you still tap a few things Apple insists on:
-**Trust** this computer, install **LocalDevVPN** from the App Store, trust your Apple ID under
+code for this store's page, where each app installs inside LiveContainer with one tap. On the phone you still tap a few things Apple insists on:
+**Trust** this computer, install **LocalDevVPN** from the App Store if your country has it (SideStore uses it to keep LiveContainer signed), trust your Apple ID under
 *VPN & Device Management*, and turn on **Developer Mode**. Run it again any time: it only fixes
 what's missing. `--status` just checks, `--cli` installs from the terminal with
 [plumesign](https://github.com/claration/Impactor) instead of iloader.
@@ -44,8 +44,8 @@ this repo: "Build and publish app" (manual)
   checks out the public app code ─► builds the .ipa on macOS
   ─► release <name>-v<version> ─► docs/source.json updated ─► GitHub Pages
                                                                   │
-             SideStore on every phone sees the new version (OTA, one tap)
-             the app itself also shows an "Update available" card on open
+             the app shows an "Update available" card on open; one tap
+             installs the new version inside LiveContainer
 ```
 
 - **Feed:** `docs/source.json` (AltStore/SideStore source format), served by GitHub Pages.

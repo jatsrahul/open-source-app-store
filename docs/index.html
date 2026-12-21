@@ -45,13 +45,8 @@
   </header>
 
   <div class="card" id="add">
-    <strong>Add this store to SideStore</strong>
-    <div class="meta">Once added, every app here and every update shows up in SideStore.</div>
-    <div class="btns">
-      <a class="btn primary" id="add-sidestore" href="#">Add to SideStore</a>
-      <a class="btn" id="add-altstore" href="#">Add to AltStore</a>
-      <a class="btn" href="source.json">Source link</a>
-    </div>
+    <strong>How apps install</strong>
+    <div class="meta">Every app goes inside LiveContainer: open this page on the iPhone and tap <b>Install in LiveContainer</b> next to an app. One copy per app, no Apple app-ID limits, and the apps share one AI model. When an update is out, the app shows an Update card that installs it the same way.</div>
   </div>
 
   <h2>Apps</h2>
@@ -70,9 +65,9 @@
       <li>On the iPhone, install <a href="https://apps.apple.com/app/localdevvpn/id6755608044">LocalDevVPN</a> from the App Store and turn it on.</li>
       <li>On a Mac or PC, install <a href="https://iloader.app">iloader</a>, plug in the iPhone, sign in with your Apple ID and choose <b>LiveContainer + SideStore</b>.</li>
       <li>On the iPhone: Settings → General → VPN &amp; Device Management → your Apple ID → <b>Trust</b>. Then Settings → Privacy &amp; Security → <b>Developer Mode</b> → On.</li>
-      <li>Open this page on the iPhone and tap <b>Add to SideStore</b>.</li>
+      <li>Open this page on the iPhone and tap <b>Install in LiveContainer</b> next to each app you want.</li>
     </ol>
-    <div class="meta">Apps from a free Apple ID are re-signed every 7 days; SideStore does it on the phone by itself while LocalDevVPN is on. Apps kept inside LiveContainer don't count toward Apple's 3-app limit.</div>
+    <div class="meta">SideStore is only there to keep LiveContainer signed: a free Apple ID's signature lasts 7 days, and SideStore renews it on the phone while LocalDevVPN is on (or run the Mac command again). Apps inside LiveContainer don't count toward Apple's 3-app limit.</div>
   </div>
 
   <footer>
@@ -83,8 +78,6 @@
 <script>
 (function () {
   var SOURCE = new URL('source.json', location.href).href;
-  document.getElementById('add-sidestore').href = 'sidestore://source?url=' + encodeURIComponent(SOURCE);
-  document.getElementById('add-altstore').href = 'altstore://source?url=' + encodeURIComponent(SOURCE);
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function link(text, href, primary) { var a = el('a', 'btn' + (primary ? ' primary' : ''), text); a.href = href; return a; }
   fetch(SOURCE + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (feed) {
@@ -99,8 +92,8 @@
       body.appendChild(el('div', 'meta', 'Version ' + v.version + (v.date ? ' · ' + v.date : '') + (a.license ? ' · ' + a.license : '')));
       body.appendChild(el('p', '', a.subtitle || ''));
       var btns = el('div', 'btns');
-      btns.appendChild(link('Open in SideStore', 'sidestore://', true));
-      if (v.downloadURL) btns.appendChild(link('Install in LiveContainer', 'livecontainer://install?url=' + encodeURIComponent(v.downloadURL)));
+      if (v.downloadURL) btns.appendChild(link('Install in LiveContainer', 'livecontainer://install?url=' + encodeURIComponent(v.downloadURL), true));
+      if (v.size) body.appendChild(el('div', 'meta', 'Download ' + Math.round(v.size / 1e6) + ' MB'));
       if (v.downloadURL) btns.appendChild(link('Download .ipa', v.downloadURL));
       if (a.sourceURL) btns.appendChild(link('Source code', a.sourceURL));
       body.appendChild(btns);

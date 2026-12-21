@@ -286,10 +286,10 @@ setup_phone() {
     info "Settings → Privacy & Security → Developer Mode → On (the iPhone restarts)"
     ask "Press Enter when both are done…"
   fi
-  bold "Add the Open Source App Store to SideStore"
-  info "Scan this with the iPhone camera and tap \"Add to SideStore\":"
-  qr "${STORE_PAGE}#add"
-  info "After that, every app in the store and every update shows up in SideStore."
+  bold "Install apps from the Open Source App Store"
+  info "Scan this with the iPhone camera, then tap \"Install in LiveContainer\" next to each app you want:"
+  qr "${STORE_PAGE}"
+  info "Apps go inside LiveContainer (one copy each). Updates show up as an Update card in each app."
 }
 
 need_tools

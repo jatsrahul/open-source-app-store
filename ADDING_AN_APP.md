@@ -9,8 +9,8 @@
    and writes `IPA`, `VERSION` and `SLUG` to `$GITHUB_ENV`. Only the main app target: extensions,
    widgets and Watch apps need a paid Apple account.
 4. **Store update card:** the app reads `https://jatsrahul.github.io/open-source-app-store/source.json`
-   on start, finds its own `bundleIdentifier`, and offers `sidestore://` or
-   `livecontainer://install?url=<ipa>` when a newer version is listed.
+   on start, finds its own `bundleIdentifier`, and offers `livecontainer://install?url=<ipa>`
+   (apps install only inside LiveContainer) when a newer version is listed.
 5. **No workflows in the app repo.** Release by running **Build and publish app** here with the app
    repo's name and the branch, tag or commit. It builds the public code, creates the release
    `<slug>-v<version>` and updates the feed.
