@@ -74,6 +74,16 @@
       },
       "versions": [
         {
+          "version": "0.1.1",
+          "buildVersion": "0.1.1",
+          "date": "2026-12-21",
+          "localizedDescription": "Fuel 0.1.1: the Update card installs the new version inside LiveContainer",
+          "downloadURL": "https://github.com/jatsrahul/open-source-app-store/releases/download/fuel-v0.1.1/fuel-0.1.1.ipa",
+          "size": 6285654,
+          "minOSVersion": "16.4",
+          "sourceCommit": "https://github.com/jatsrahul/open-source-ios-app-fuel/tree/adf206b19921d446d98aed8622d0cc74fcb9dbc4"
+        },
+        {
           "version": "0.1.0",
           "buildVersion": "0.1.0",
           "date": "2026-12-18",
@@ -84,11 +94,11 @@
           "sourceCommit": "https://github.com/jatsrahul/open-source-ios-app-fuel/tree/2d6cd240bb0c9ed2b21ac59fcdb6d2207f86fff7"
         }
       ],
-      "version": "0.1.0",
-      "versionDate": "2026-12-18",
-      "versionDescription": "Fuel 0.1.0: chat-first daily tracker with on-device AI",
-      "downloadURL": "https://github.com/jatsrahul/open-source-app-store/releases/download/fuel-v0.1.0/fuel-0.1.0.ipa",
-      "size": 6285700
+      "version": "0.1.1",
+      "versionDate": "2026-12-21",
+      "versionDescription": "Fuel 0.1.1: the Update card installs the new version inside LiveContainer",
+      "downloadURL": "https://github.com/jatsrahul/open-source-app-store/releases/download/fuel-v0.1.1/fuel-0.1.1.ipa",
+      "size": 6285654
     },
     {
       "bundleIdentifier": "io.github.jatsrahul.oss.gym",
